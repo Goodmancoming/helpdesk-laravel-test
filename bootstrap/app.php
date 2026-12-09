@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureStaff;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'staff' => EnsureStaff::class,
+        ]);
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->user()->isStaff()
+            ? route('dashboard.home')
+            : route('tickets.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
