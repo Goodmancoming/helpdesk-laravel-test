@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -22,7 +23,13 @@ class GeminiClient
             .'/models/'.config('services.gemini.model').':generateContent?key='.urlencode($apiKey);
 
         $response = Http::acceptJson()
-            ->timeout(45)
+            ->timeout(120)
+            ->retry(
+                [500, 1500],
+                when: fn (\Throwable $exception): bool => $exception instanceof RequestException
+                    && in_array($exception->response->status(), [429, 500, 502, 503, 504], true),
+                throw: false,
+            )
             ->post($url, [
                 'systemInstruction' => [
                     'parts' => [['text' => $systemInstruction]],
@@ -35,7 +42,14 @@ class GeminiClient
             ]);
 
         if ($response->failed()) {
-            throw new RuntimeException('Gemini API request failed with status '.$response->status().'.');
+            $message = data_get($response->json(), 'error.message');
+            $reason = 'Gemini API request failed with status '.$response->status();
+
+            if (is_string($message) && $message !== '') {
+                $reason .= ': '.mb_substr($message, 0, 500);
+            }
+
+            throw new RuntimeException($reason.'.');
         }
 
         $text = collect(data_get($response->json(), 'candidates.0.content.parts', []))

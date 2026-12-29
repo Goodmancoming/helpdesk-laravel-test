@@ -18,7 +18,7 @@ class DocumentController extends Controller
     public function index(): View
     {
         return view('documents.index', [
-            'documents' => Auth::user()->processedDocuments()->latest()->paginate(10),
+            'documents' => Auth::user()->processedDocuments()->whereNull('ticket_id')->latest()->paginate(10),
         ]);
     }
 
@@ -31,12 +31,30 @@ class DocumentController extends Controller
 
     public function download(ProcessedDocument $document): StreamedResponse
     {
-        abort_unless(Auth::user()->isStaff() || $document->user_id === Auth::id(), 404);
+        $this->authorizeDocument($document);
         abort_unless(Storage::disk('local')->exists($document->path), 404);
 
         return Storage::disk('local')->download($document->path, $document->original_name, [
             'Content-Type' => $document->mime_type,
         ]);
+    }
+
+    public function preview(ProcessedDocument $document): StreamedResponse
+    {
+        $this->authorizeDocument($document);
+        abort_unless(
+            $document->ticket_id !== null
+                && in_array($document->mime_type, ['image/jpeg', 'image/png'], true),
+            404,
+        );
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($document->path), 404);
+
+        return $disk->response($document->path, $document->original_name, [
+            'Content-Type' => $document->mime_type,
+            'X-Content-Type-Options' => 'nosniff',
+        ], 'inline');
     }
 
     public function review(Request $request, ProcessedDocument $document): RedirectResponse
@@ -91,5 +109,10 @@ class DocumentController extends Controller
         }
 
         return back()->with('success', 'Dokumen selesai dianalisis. Pastikan hasilnya diverifikasi petugas.');
+    }
+
+    private function authorizeDocument(ProcessedDocument $document): void
+    {
+        abort_unless(Auth::user()->isStaff() || $document->user_id === Auth::id(), 404);
     }
 }

@@ -7,7 +7,11 @@ use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
+use Throwable;
 
 class TicketController extends Controller
 {
@@ -33,13 +37,48 @@ class TicketController extends Controller
             'description' => ['required', 'string', 'max:10000'],
             'category' => ['required', 'in:technical,account,billing,access,general'],
             'priority' => ['required', 'in:low,normal,high'],
+            'document' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,txt', 'extensions:pdf,png,jpg,jpeg,txt', 'max:10240'],
         ]);
 
-        $ticket = Ticket::create([
-            ...$validated,
-            'user_id' => Auth::id(),
-            'status' => 'open',
-        ]);
+        $document = $validated['document'] ?? null;
+        $documentPath = null;
+
+        try {
+            $ticket = DB::transaction(function () use ($validated, $document, &$documentPath): Ticket {
+                $ticket = Ticket::create([
+                    'subject' => $validated['subject'],
+                    'description' => $validated['description'],
+                    'category' => $validated['category'],
+                    'priority' => $validated['priority'],
+                    'user_id' => Auth::id(),
+                    'status' => 'open',
+                ]);
+
+                if ($document !== null) {
+                    $documentPath = $document->store('documents/'.Auth::id(), 'local');
+
+                    if ($documentPath === false) {
+                        throw new RuntimeException('Dokumen tiket gagal disimpan.');
+                    }
+
+                    $ticket->documents()->create([
+                        'user_id' => Auth::id(),
+                        'original_name' => $document->getClientOriginalName(),
+                        'path' => $documentPath,
+                        'mime_type' => $document->getMimeType() ?? 'application/octet-stream',
+                        'status' => 'uploaded',
+                    ]);
+                }
+
+                return $ticket;
+            });
+        } catch (Throwable $exception) {
+            if (is_string($documentPath)) {
+                Storage::disk('local')->delete($documentPath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('tickets.show', $ticket)->with('success', 'Tiket berhasil dibuat.');
     }
@@ -47,7 +86,7 @@ class TicketController extends Controller
     public function show(Ticket $ticket): View
     {
         $this->authorizeTicket($ticket);
-        $ticket->load(['user', 'assignedTo', 'messages.user']);
+        $ticket->load(['user', 'assignedTo', 'messages.user', 'documents']);
 
         return view('tickets.show', compact('ticket'));
     }

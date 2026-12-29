@@ -30,6 +30,11 @@ class Ticket extends Model
         return $this->hasMany(TicketMessage::class);
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ProcessedDocument::class);
+    }
+
     public function getReferenceAttribute(): string
     {
         return 'HD-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);

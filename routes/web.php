@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/tickets/{ticket}/messages', [TicketController::class, 'reply'])->name('tickets.reply');
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/chat/conversations', [ChatController::class, 'store'])->name('chat.store');
+    Route::get('/chat/conversations/{conversation}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{conversation}/messages', [ChatController::class, 'send'])
         ->middleware('throttle:10,1')
         ->name('chat.send');
@@ -41,6 +43,7 @@ Route::middleware('auth')->group(function () {
         ->name('chat.ticket');
 
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::get('/documents/{document}/preview', [DocumentController::class, 'preview'])->name('documents.preview');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::post('/documents', [DocumentController::class, 'store'])
         ->middleware('throttle:5,1')

@@ -12,7 +12,7 @@
     <div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-label">Tiket aktif</span><strong>{{ $openCount }}</strong><span class="small text-secondary">Menunggu penanganan</span></div></div>
     <div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-label">Belum ditugaskan</span><strong>{{ $unassignedCount }}</strong><span class="small text-secondary">Perlu diambil petugas</span></div></div>
     <div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-label">Selesai bulan ini</span><strong>{{ $resolvedThisMonth }}</strong><span class="small text-secondary">Tiket berstatus selesai</span></div></div>
-    <div class="col-sm-6 col-xl-3"><a class="stat-card text-decoration-none text-dark" href="{{ route('documents.review') }}"><span class="stat-label">Dokumen menunggu tinjauan</span><strong>{{ $pendingDocumentReviews }}</strong><span class="small text-primary">Buka antrean dokumen →</span></a></div>
+    <div class="col-sm-6 col-xl-3"><a class="stat-card text-decoration-none text-dark" href="{{ route('documents.review') }}"><span class="stat-label">Dokumen menunggu tinjauan</span><strong>{{ $pendingDocumentReviews }}</strong><span class="small text-info">Buka antrean dokumen →</span></a></div>
 </div>
 <section class="content-card">
     <div class="d-flex justify-content-between align-items-center p-4 pb-3">
@@ -27,7 +27,7 @@
                 <tr>
                     <td class="fw-semibold text-primary">{{ $ticket->reference }}</td>
                     <td>{{ $ticket->user->name }}</td>
-                    <td><a class="text-dark text-decoration-none fw-semibold" href="{{ route('tickets.show', $ticket) }}">{{ $ticket->subject }}</a></td>
+                    <td><a class="text-info fw-semibold" href="{{ route('tickets.show', $ticket) }}">{{ $ticket->subject }}</a></td>
                     <td><span class="status-pill status-{{ $ticket->status }}">{{ str($ticket->status)->replace('_', ' ')->title() }}</span></td>
                     <td>{{ $ticket->assignedTo?->name ?? '—' }}</td>
                 </tr>

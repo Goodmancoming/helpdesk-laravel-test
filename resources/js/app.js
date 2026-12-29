@@ -8,6 +8,29 @@ if (chat) {
     const messages = document.querySelector('#chat-messages');
     const errorBox = document.querySelector('#chat-error');
     const ticketPanel = document.querySelector('#create-ticket-panel');
+    const documentInput = document.querySelector('#chat-document');
+    const attachButton = document.querySelector('#chat-attach');
+    const attachment = document.querySelector('#chat-attachment');
+    const attachmentName = document.querySelector('#chat-attachment-name');
+    const removeAttachment = document.querySelector('#chat-attachment-remove');
+
+    attachButton?.addEventListener('click', () => documentInput.click());
+
+    documentInput?.addEventListener('change', () => {
+        const file = documentInput.files[0];
+        if (!file) return;
+
+        attachmentName.textContent = file.name;
+        attachment.classList.remove('d-none');
+        input.required = false;
+    });
+
+    removeAttachment?.addEventListener('click', () => {
+        documentInput.value = '';
+        attachment.classList.add('d-none');
+        attachmentName.textContent = '';
+        input.required = true;
+    });
 
     const appendMessage = (role, content, pending = false) => {
         const wrapper = document.createElement('div');
@@ -54,25 +77,29 @@ if (chat) {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const message = input.value.trim();
-        if (!message) return;
+        const attachedFile = documentInput?.files[0];
+        if (!message && !attachedFile) return;
 
         document.querySelector('#chat-welcome')?.remove();
         errorBox.classList.add('d-none');
-        appendMessage('user', message);
+        appendMessage('user', message || `Dokumen dilampirkan: ${attachedFile.name}`);
         input.value = '';
         input.style.height = 'auto';
         submit.disabled = true;
         const pending = appendMessage('assistant', 'Asisten sedang menyiapkan jawaban…', true);
 
         try {
+            const formData = new FormData();
+            if (message) formData.append('message', message);
+            if (attachedFile) formData.append('document', attachedFile);
+
             const response = await fetch(chat.dataset.sendUrl, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                 },
-                body: JSON.stringify({ message }),
+                body: formData,
             });
             const result = await response.json();
 
@@ -81,6 +108,12 @@ if (chat) {
             }
 
             pending.querySelector('.chat-bubble').textContent = result.reply;
+            if (attachedFile) {
+                documentInput.value = '';
+                attachment.classList.add('d-none');
+                attachmentName.textContent = '';
+                input.required = true;
+            }
             ticketPanel?.classList.remove('d-none');
         } catch (error) {
             pending.remove();

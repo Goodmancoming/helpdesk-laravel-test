@@ -9,10 +9,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+<nav class="navbar navbar-expand-lg navbar-dark border-bottom sticky-top">
     <div class="container">
         <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('home') }}">
-            <span class="brand-mark">H</span> HelpDesk
+            <img class="brand-mark" src="{{ asset('assets/Logo_PU_25.png') }}" alt=""> HelpDesk
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Buka menu">
             <span class="navbar-toggler-icon"></span>
@@ -34,7 +34,9 @@
                     <span class="nav-link text-secondary">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="btn btn-sm btn-outline-secondary" type="submit">Keluar</button>
+                        <button class="btn btn-sm btn-outline-secondary btn-danger" type="submit">
+                            <span class="text-dark">Log-out</span>
+                        </button>
                     </form>
                 @else
                     <a class="nav-link" href="{{ route('login') }}">Masuk</a>
@@ -64,10 +66,19 @@
     @yield('content')
 </main>
 
-<footer class="border-top py-4 mt-4 bg-white">
-    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 text-secondary small">
+<footer class="border-top border-2 border-secondary py-4 mt-4 bg-primary">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 text-light small mt-5">
         <span>HelpDesk · dukungan yang lebih mudah.</span>
         <span>Butuh bantuan? Buat tiket untuk petugas.</span>
+    </div>
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 text-light small mt-3">
+    <span>
+        <img class="brand-mark" src="{{ asset('assets/Logo_PU_25.png') }}" alt="logo"> 
+    </span>
+    </div>
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 text-light small mt-3 mb-5">
+        <span>&copy; {{ date('Y') }} HelpDesk. Semua hak dilindungi.</span>
+        <span>Versi 1.0.0</span>
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

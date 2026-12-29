@@ -38,6 +38,28 @@
             <div class="small text-secondary mb-2">Deskripsi awal · {{ $ticket->user->name }}</div>
             <p class="mb-0 text-break">{!! nl2br(e($ticket->description)) !!}</p>
         </section>
+        @if ($ticket->documents->isNotEmpty())
+            <section class="content-card p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3">Dokumen terlampir</h2>
+                @foreach ($ticket->documents as $document)
+                    <div class="{{ !$loop->last ? 'mb-3' : '' }}">
+                        @if (in_array($document->mime_type, ['image/jpeg', 'image/png'], true))
+                            <img
+                                class="img-fluid rounded border mb-2"
+                                src="{{ route('documents.preview', $document) }}"
+                                alt="Lampiran: {{ $document->original_name }}"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        @endif
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <span class="text-break">{{ $document->original_name }}</span>
+                            <a class="text-nowrap" href="{{ route('documents.download', $document) }}">Unduh</a>
+                        </div>
+                    </div>
+                @endforeach
+            </section>
+        @endif
         <section class="content-card p-4">
             <h2 class="h5 fw-bold mb-4">Percakapan</h2>
             @forelse ($ticket->messages as $message)

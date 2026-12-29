@@ -28,7 +28,7 @@
 <section class="row g-4">
     <div class="col-md-4">
         <article class="feature-card h-100">
-            <span class="feature-icon icon-purple">✦</span>
+            <span class="feature-icon icon-primary">✦</span>
             <h2 class="h5 mt-3">Chat dengan AI</h2>
             <p class="text-secondary mb-0">Dapatkan panduan awal, lalu teruskan percakapan menjadi tiket jika perlu bantuan petugas.</p>
         </article>

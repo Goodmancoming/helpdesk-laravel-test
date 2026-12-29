@@ -24,4 +24,9 @@ class HelpdeskConversation extends Model
     {
         return $this->hasMany(HelpdeskMessage::class);
     }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ProcessedDocument::class);
+    }
 }
