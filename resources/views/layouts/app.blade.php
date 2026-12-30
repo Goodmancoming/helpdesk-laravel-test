@@ -9,14 +9,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-<div class="app-shell" id="app-shell">
-    @auth
+    <div class="app-shell" id="app-shell">
+        @auth
         <aside class="app-sidebar border-right border-warning" id="app-sidebar" aria-label="Navigasi utama">
             <a class="sidebar-brand" href="{{ route('home') }}">
                 <img class="brand-mark" src="{{ asset('assets/Logo_PU_25.png') }}" alt="">
                 <span>HelpDesk</span>
             </a>
             <nav class="sidebar-nav" aria-label="Menu utama">
+                <a class="sidebar-link" href="{{ route('profile.show') }}" aria-label="Profil" @if (request()->routeIs('profile.*')) aria-current="page" @endif>
+                    <span class="sidebar-link-mark-secondary text-primary" aria-hidden="true">P</span>
+                    <span class="sidebar-link-label">Profil</span>
+                </a>
                 @if (auth()->user()->isStaff())
                     <a class="sidebar-link" href="{{ route('dashboard.home') }}" aria-label="Dashboard" @if (request()->routeIs('dashboard.home')) aria-current="page" @endif>
                         <span class="sidebar-link-mark" aria-hidden="true">D</span>
@@ -30,10 +34,6 @@
                 <a class="sidebar-link" href="{{ route('tickets.index') }}" aria-label="Tiket" @if (request()->routeIs('tickets.*')) aria-current="page" @endif>
                     <span class="sidebar-link-mark" aria-hidden="true">T</span>
                     <span class="sidebar-link-label">Tiket</span>
-                </a>
-                <a class="sidebar-link" href="{{ route('profile.show') }}" aria-label="Profil" @if (request()->routeIs('profile.*')) aria-current="page" @endif>
-                    <span class="sidebar-link-mark" aria-hidden="true">P</span>
-                    <span class="sidebar-link-label">Profil</span>
                 </a>
                 <a class="sidebar-link" href="{{ route('chat.index') }}" aria-label="Chat AI" @if (request()->routeIs('chat.*')) aria-current="page" @endif>
                     <span class="sidebar-link-mark" aria-hidden="true">AI</span>
