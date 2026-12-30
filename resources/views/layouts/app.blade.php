@@ -31,6 +31,10 @@
                     <span class="sidebar-link-mark" aria-hidden="true">T</span>
                     <span class="sidebar-link-label">Tiket</span>
                 </a>
+                <a class="sidebar-link" href="{{ route('profile.show') }}" aria-label="Profil" @if (request()->routeIs('profile.*')) aria-current="page" @endif>
+                    <span class="sidebar-link-mark" aria-hidden="true">P</span>
+                    <span class="sidebar-link-label">Profil</span>
+                </a>
                 <a class="sidebar-link" href="{{ route('chat.index') }}" aria-label="Chat AI" @if (request()->routeIs('chat.*')) aria-current="page" @endif>
                     <span class="sidebar-link-mark" aria-hidden="true">AI</span>
                     <span class="sidebar-link-label">Chat AI</span>

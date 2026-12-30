@@ -19,6 +19,10 @@
                 <input class="form-control form-control-lg" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required>
             </div>
             <div class="mb-3">
+                <label class="form-label" for="phone_number">Nomor telepon</label>
+                <input class="form-control form-control-lg" id="phone_number" name="phone_number" type="tel" value="{{ old('phone_number') }}" maxlength="20" autocomplete="tel" required>
+            </div>
+            <div class="mb-3">
                 <label class="form-label" for="password">Kata sandi</label>
                 <input class="form-control form-control-lg" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
             </div>

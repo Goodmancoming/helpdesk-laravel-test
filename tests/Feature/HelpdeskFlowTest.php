@@ -21,6 +21,7 @@ class HelpdeskFlowTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'Ayu User',
             'email' => 'ayu@example.test',
+            'phone_number' => '+628123456789',
             'password' => 'secure-password',
             'password_confirmation' => 'secure-password',
             'role' => 'staff',
@@ -28,6 +29,7 @@ class HelpdeskFlowTest extends TestCase
 
         $user = User::where('email', 'ayu@example.test')->firstOrFail();
         $this->assertSame('user', $user->role);
+        $this->assertSame('+628123456789', $user->phone_number);
 
         $this->actingAs($user)->post(route('tickets.store'), [
             'subject' => 'Tidak bisa masuk',
@@ -43,6 +45,18 @@ class HelpdeskFlowTest extends TestCase
             'subject' => 'Tidak bisa masuk',
             'status' => 'open',
         ]);
+    }
+
+    public function test_public_registration_requires_a_phone_number(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'Ayu User',
+            'email' => 'ayu@example.test',
+            'password' => 'secure-password',
+            'password_confirmation' => 'secure-password',
+        ])->assertSessionHasErrors(['phone_number']);
+
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_user_can_attach_a_document_to_a_manually_created_ticket(): void
