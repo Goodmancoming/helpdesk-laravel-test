@@ -188,7 +188,9 @@ class HelpdeskFlowTest extends TestCase
         $this->actingAs($staff)
             ->get(route('dashboard.home'))
             ->assertOk()
-            ->assertSee('Tiket aktif');
+            ->assertSee('Tiket aktif')
+            ->assertSee(route('dashboard.home'), false)
+            ->assertSee(route('documents.review'), false);
 
         $this->post(route('tickets.claim', $ticket))
             ->assertRedirect();
@@ -201,6 +203,51 @@ class HelpdeskFlowTest extends TestCase
             'assigned_to_id' => $staff->id,
             'status' => 'in_progress',
         ]);
+    }
+
+    public function test_staff_dashboard_shows_ticket_status_and_claimed_pie_charts(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        Ticket::factory()->createMany([
+            ['status' => 'open', 'assigned_to_id' => $staff->id],
+            ['status' => 'open'],
+            ['status' => 'in_progress', 'assigned_to_id' => $staff->id],
+            ['status' => 'waiting_customer'],
+            ['status' => 'resolved'],
+            ['status' => 'closed'],
+        ]);
+
+        $response = $this->actingAs($staff)->get(route('dashboard.home'));
+
+        $response->assertOk()
+            ->assertSee('Tiket berdasarkan status')
+            ->assertSee('Tiket berdasarkan penugasan')
+            ->assertSee('Open')
+            ->assertSee('In progress')
+            ->assertSee('Waiting customer')
+            ->assertSee('Resolved')
+            ->assertSee('Closed')
+            ->assertSee('Sudah diklaim')
+            ->assertSee('Belum diklaim')
+            ->assertSee('style="background: conic-gradient(#f59e0b 0.00deg 120.00deg, #3176d1 120.00deg 180.00deg, #62738f 180.00deg 240.00deg, #159369 240.00deg 300.00deg, #9aa3b2 300.00deg 360.00deg)"', false)
+            ->assertSee('style="background: conic-gradient(#3176d1 0.00deg 120.00deg, #9aa3b2 120.00deg 360.00deg)"', false);
+    }
+
+    public function test_staff_dashboard_displays_empty_pie_charts_when_no_tickets_exist(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+
+        $this->actingAs($staff)
+            ->get(route('dashboard.home'))
+            ->assertOk()
+            ->assertSee('style="background: #edf0f4"', false)
+            ->assertSee('Open')
+            ->assertSee('In progress')
+            ->assertSee('Waiting customer')
+            ->assertSee('Resolved')
+            ->assertSee('Closed')
+            ->assertSee('Sudah diklaim')
+            ->assertSee('Belum diklaim');
     }
 
     public function test_chatbot_uses_gemini_and_persists_the_reply(): void
@@ -323,7 +370,10 @@ class HelpdeskFlowTest extends TestCase
         $this->actingAs($user)
             ->get(route('tickets.index'))
             ->assertOk()
-            ->assertSee('Tiket saya');
+            ->assertSee('Tiket saya')
+            ->assertSee(route('tickets.index'), false)
+            ->assertDontSee(route('dashboard.home'), false)
+            ->assertDontSee(route('documents.review'), false);
 
         $this->get(route('tickets.create'))
             ->assertOk()

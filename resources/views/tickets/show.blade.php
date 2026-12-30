@@ -66,10 +66,10 @@
                 @if (!$message->is_internal || auth()->user()->isStaff())
                     <article class="message-entry {{ $message->is_internal ? 'internal-note' : '' }}">
                         <div class="d-flex justify-content-between gap-3 mb-2">
-                            <strong>{{ $message->user?->name ?? 'Pengguna dihapus' }} @if($message->user?->isStaff())<span class="staff-tag">PETUGAS</span>@endif @if($message->is_internal)<span class="internal-tag">CATATAN INTERNAL</span>@endif</strong>
+                            <strong class="status status-pill status-danger">{{ $message->user?->name ?? 'Pengguna dihapus' }} @if($message->user?->isStaff())<span class="staff-tag">PETUGAS</span>@endif @if($message->is_internal)<span class="internal-tag">CATATAN INTERNAL</span>@endif</strong>
                             <time class="small text-secondary text-nowrap">{{ $message->created_at->format('d M, H:i') }}</time>
                         </div>
-                        <div class="text-break">{!! nl2br(e($message->body)) !!}</div>
+                        <div class="text-break"><span>{!! nl2br(e($message->body)) !!}</span></div>
                     </article>
                 @endif
             @empty

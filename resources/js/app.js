@@ -1,4 +1,71 @@
 //
+const sidebarShell = document.querySelector('#app-shell');
+const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+const sidebarBackdrop = document.querySelector('[data-sidebar-close]');
+const sidebar = sidebarShell?.querySelector('#app-sidebar');
+
+if (sidebarShell && sidebarToggle && sidebarBackdrop && sidebar) {
+    const isMobile = () => window.matchMedia('(max-width: 767.98px)').matches;
+    let wasMobile = isMobile();
+
+    const updateSidebarToggle = () => {
+        const mobile = isMobile();
+        const expanded = mobile
+            ? sidebarShell.classList.contains('sidebar-open')
+            : !sidebarShell.classList.contains('sidebar-collapsed');
+
+        sidebar.inert = mobile && !expanded;
+        sidebarToggle.setAttribute('aria-expanded', String(expanded));
+        sidebarToggle.setAttribute(
+            'aria-label',
+            mobile
+                ? (expanded ? 'Tutup navigasi' : 'Buka navigasi')
+                : (expanded ? 'Ciutkan navigasi' : 'Perluas navigasi'),
+        );
+    };
+
+    const closeMobileSidebar = (returnFocus = false) => {
+        const wasOpen = sidebarShell.classList.contains('sidebar-open');
+        sidebarShell.classList.remove('sidebar-open');
+        updateSidebarToggle();
+        if (returnFocus && wasOpen) {
+            sidebarToggle.focus();
+        }
+    };
+
+    sidebarShell.classList.add('sidebar-ready');
+    updateSidebarToggle();
+
+    sidebarToggle.addEventListener('click', () => {
+        if (isMobile()) {
+            sidebarShell.classList.toggle('sidebar-open');
+        } else {
+            sidebarShell.classList.toggle('sidebar-collapsed');
+        }
+        updateSidebarToggle();
+    });
+
+    sidebarBackdrop.addEventListener('click', () => closeMobileSidebar(true));
+    sidebarShell.querySelectorAll('.sidebar-link').forEach((link) => {
+        link.addEventListener('click', () => closeMobileSidebar());
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isMobile()) {
+            closeMobileSidebar(true);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        const mobile = isMobile();
+        if (mobile !== wasMobile) {
+            sidebarShell.classList.remove('sidebar-open', 'sidebar-collapsed');
+            wasMobile = mobile;
+        }
+        updateSidebarToggle();
+    });
+}
+
 const chat = document.querySelector('#helpdesk-chat');
 
 if (chat) {

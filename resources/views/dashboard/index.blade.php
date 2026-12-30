@@ -14,10 +14,37 @@
     <div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-label">Selesai bulan ini</span><strong>{{ $resolvedThisMonth }}</strong><span class="small text-secondary">Tiket berstatus selesai</span></div></div>
     <div class="col-sm-6 col-xl-3"><a class="stat-card text-decoration-none text-dark" href="{{ route('documents.review') }}"><span class="stat-label">Dokumen menunggu tinjauan</span><strong>{{ $pendingDocumentReviews }}</strong><span class="small text-info">Buka antrean dokumen →</span></a></div>
 </div>
+<div class="row g-3 mb-4">
+    @foreach ([
+        ['title' => 'Tiket berdasarkan status', 'chart' => $statusPieChart],
+        ['title' => 'Tiket berdasarkan penugasan', 'chart' => $claimPieChart],
+    ] as $index => $chartCard)
+        <div class="col-lg-6">
+            <section class="content-card h-100 p-4" aria-labelledby="ticket-chart-title-{{ $index }}">
+                <h2 class="h5 fw-bold mb-4" id="ticket-chart-title-{{ $index }}">{{ $chartCard['title'] }}</h2>
+                <div class="pie-chart-content">
+                    <div class="pie-chart" role="img" aria-label="{{ $chartCard['title'] }}: {{ $chartCard['chart']['total'] }} tiket" style="background: {{ $chartCard['chart']['gradient'] }}"></div>
+                    <div class="pie-chart-legend-wrap">
+                        <ul class="pie-chart-legend">
+                            @foreach ($chartCard['chart']['segments'] as $segment)
+                                <li class="pie-chart-legend-item">
+                                    <span class="pie-chart-swatch" style="background-color: {{ $segment['color'] }}" aria-hidden="true"></span>
+                                    <span class="pie-chart-label">{{ $segment['label'] }}</span>
+                                    <strong>{{ $segment['count'] }}</strong>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="pie-chart-total mb-0">Total: <strong>{{ $chartCard['chart']['total'] }}</strong></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    @endforeach
+</div>
 <section class="content-card">
     <div class="d-flex justify-content-between align-items-center p-4 pb-3">
         <h2 class="h5 fw-bold mb-0">Tiket terbaru</h2>
-        <a href="{{ route('tickets.index') }}" class="small text-decoration-none">Lihat semua</a>
+        <a href="{{ route('tickets.index') }}" class="small text-decoration-none status status-pill status-in_progress">Lihat semua <span> →</span></a>
     </div>
     <div class="table-responsive">
         <table class="table align-middle mb-0">

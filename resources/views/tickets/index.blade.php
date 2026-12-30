@@ -32,7 +32,7 @@
                 @foreach ($tickets as $ticket)
                     <tr>
                         <td class="text-nowrap fw-semibold text-primary">{{ $ticket->reference }}</td>
-                        <td><a class="text-decoration-none fw-semibold text-dark" href="{{ route('tickets.show', $ticket) }}">{{ $ticket->subject }}</a><div class="small text-secondary">{{ ucfirst($ticket->category) }}</div></td>
+                        <td><a class="fw-semibold text-info" href="{{ route('tickets.show', $ticket) }}">{{ $ticket->subject }}</a><div class="small text-secondary">{{ ucfirst($ticket->category) }}</div></td>
                         @if (auth()->user()->isStaff())<td>{{ $ticket->user->name }}</td>@endif
                         <td><span class="status-pill status-{{ $ticket->status }}">{{ str($ticket->status)->replace('_', ' ')->title() }}</span></td>
                         <td>{{ str($ticket->priority)->title() }}</td>
